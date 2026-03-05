@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backlog · Sistema Barbearia</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #07060d;
+  --bg2:      #0c0b16;
+  --bg3:      #110f1e;
+  --surf:     #141228;
+  --surf2:    #1a1730;
+  --border:   #1e1b35;
+  --border2:  #2a2650;
+
+  --neon:     #b44fff;
+  --neon2:    #d580ff;
+  --neon3:    #7c1fff;
+  --glow:     rgba(180,79,255,0.18);
+  --glow2:    rgba(180,79,255,0.08);
+  --glow3:    rgba(180,79,255,0.04);
+
+  --cyan:     #00e5ff;
+  --cyang:    rgba(0,229,255,0.1);
+
+  --green:    #39ff8e;
+  --greeng:   rgba(57,255,142,0.1);
+
+  --text:     #e4deff;
+  --text2:    #9d94c8;
+  --muted:    #5a5478;
+  --muted2:   #332f52;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  min-height: 100vh;
+  cursor: default;
+  overflow-x: hidden;
+}
+
+/* ── ANIMATED BG ── */
+.bg-layer {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  overflow: hidden;
+}
+.bg-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(180,79,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(180,79,255,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+}
+.bg-glow1 {
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(180,79,255,0.12) 0%, transparent 70%);
+  top: -100px; left: -100px;
+  animation: driftA 18s ease-in-out infinite alternate;
+}
+.bg-glow2 {
+  position: absolute;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,229,255,0.06) 0%, transparent 70%);
+  bottom: -80px; right: -80px;
+  animation: driftB 22s ease-in-out infinite alternate;
+}
+@keyframes driftA { to { transform: translate(80px, 60px); } }
+@keyframes driftB { to { transform: translate(-60px, -80px); } }
+
+/* ── SCANLINES ── */
+body::after {
+  content:'';
+  position: fixed; inset: 0; z-index: 999; pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0,0,0,0.07) 3px,
+    rgba(0,0,0,0.07) 4px
+  );
+}
+
+/* ── HEADER ── */
+header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(7,6,13,0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border2);
+  padding: 0 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 68px;
+  box-shadow: 0 0 40px rgba(180,79,255,0.08);
+}
+
+.logo-wrap {
+  display: flex; align-items: center; gap: 16px;
+}
+.logo-icon {
+  position: relative;
+  width: 38px; height: 38px; border-radius: 4px;
+  background: linear-gradient(135deg, var(--neon3), var(--neon));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 0 20px var(--glow), 0 0 40px rgba(180,79,255,0.1);
+}
+.logo-icon::after {
+  content:'';
+  position: absolute; inset: -1px; border-radius: 5px;
+  background: linear-gradient(135deg, var(--neon), transparent);
+  z-index: -1; opacity: 0.4;
+}
+.logo-title {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900; font-size: 15px; letter-spacing: 3px;
+  color: var(--neon2);
+  text-shadow: 0 0 20px var(--glow);
+  line-height: 1;
+}
+.logo-sub {
+  font-size: 9px; color: var(--muted); letter-spacing: 2px;
+  text-transform: uppercase; margin-top: 4px;
+}
+
+.header-right {
+  display: flex; align-items: center; gap: 16px;
+}
+
+/* progress bar */
+.prog-wrap { display: flex; align-items: center; gap: 10px; }
+.prog-label { font-size: 9px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+.prog-bar {
+  width: 140px; height: 4px; background: var(--border2); border-radius: 2px; overflow: hidden;
+}
+.prog-fill {
+  height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, var(--neon3), var(--neon2));
+  box-shadow: 0 0 8px var(--glow);
+  transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  width: 0%;
+}
+.prog-pct {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px; font-weight: 700;
+  color: var(--neon2);
+  min-width: 34px; text-align: right;
+}
+
+.btn-reset {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 6px 14px; border-radius: 3px;
+  border: 1px solid var(--border2); color: var(--muted);
+  background: transparent; cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-reset:hover { border-color: var(--neon3); color: var(--neon2); box-shadow: 0 0 10px var(--glow2); }
+
+/* ── MAIN LAYOUT ── */
+.wrap {
+  position: relative; z-index: 1;
+  max-width: 960px; margin: 0 auto;
+  padding: 48px 40px 80px;
+}
+
+/* ── PHASE BLOCK ── */
+.phase {
+  margin-bottom: 52px;
+  opacity: 0; transform: translateY(20px);
+  animation: phaseIn 0.5s forwards;
+}
+.phase:nth-child(1)  { animation-delay: .05s; }
+.phase:nth-child(2)  { animation-delay: .12s; }
+.phase:nth-child(3)  { animation-delay: .19s; }
+.phase:nth-child(4)  { animation-delay: .26s; }
+.phase:nth-child(5)  { animation-delay: .33s; }
+.phase:nth-child(6)  { animation-delay: .40s; }
+.phase:nth-child(7)  { animation-delay: .47s; }
+.phase:nth-child(8)  { animation-delay: .54s; }
+@keyframes phaseIn { to { opacity: 1; transform: translateY(0); } }
+
+.phase-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 16px;
+}
+.phase-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px; font-weight: 700;
+  color: var(--neon3); letter-spacing: 2px;
+  background: rgba(180,79,255,0.08);
+  border: 1px solid rgba(180,79,255,0.2);
+  padding: 4px 10px; border-radius: 2px;
+  white-space: nowrap;
+}
+.phase-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px; font-weight: 700;
+  letter-spacing: 2px; color: var(--text);
+  text-shadow: 0 0 20px rgba(180,79,255,0.3);
+}
+.phase-header::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--border2), transparent);
+}
+.phase-mini {
+  font-size: 9px; color: var(--muted); letter-spacing: 1px;
+  white-space: nowrap;
+}
+.phase-mini span { color: var(--neon2); }
+
+/* ── STEP ── */
+.step {
+  position: relative;
+  display: flex; gap: 0;
+  margin-bottom: 6px;
+}
+
+/* vertical line */
+.step:not(:last-child) .step-line {
+  position: absolute;
+  left: 22px; top: 44px;
+  width: 1px; bottom: -6px;
+  background: linear-gradient(to bottom, var(--border2), transparent);
+  pointer-events: none;
+}
+
+.step-left {
+  display: flex; flex-direction: column; align-items: center;
+  flex-shrink: 0; width: 44px; padding-top: 14px;
+  gap: 0;
+}
+
+/* checkbox */
+.cb {
+  width: 22px; height: 22px; border-radius: 4px;
+  border: 1.5px solid var(--border2);
+  background: var(--surf);
+  cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s cubic-bezier(.4,0,.2,1);
+  position: relative; z-index: 2;
+}
+.cb::after {
+  content: '';
+  position: absolute; inset: -4px; border-radius: 6px;
+  background: var(--glow2); opacity: 0;
+  transition: opacity 0.2s;
+}
+.cb:hover { border-color: var(--neon3); box-shadow: 0 0 12px var(--glow); }
+.cb:hover::after { opacity: 1; }
+.cb svg { display: none; }
+
+.step.done .cb {
+  background: var(--neon3);
+  border-color: var(--neon);
+  box-shadow: 0 0 14px var(--glow), 0 0 28px rgba(180,79,255,0.2);
+}
+.step.done .cb svg { display: block; }
+
+/* card */
+.step-card {
+  flex: 1;
+  background: var(--surf);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 13px 16px 13px 14px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  position: relative; overflow: hidden;
+  margin-left: 10px;
+}
+.step-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; bottom: 0;
+  width: 2px;
+  background: var(--neon3);
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.step-card:hover {
+  border-color: var(--border2);
+  background: var(--surf2);
+  box-shadow: 0 0 0 1px rgba(180,79,255,0.15), 0 4px 20px rgba(0,0,0,0.4);
+}
+.step-card:hover::before { opacity: 1; }
+
+.step.done .step-card {
+  background: rgba(180,79,255,0.04);
+  border-color: rgba(180,79,255,0.15);
+}
+.step.done .step-card::before { opacity: 0.5; }
+.step.done .step-card:hover { box-shadow: 0 0 0 1px rgba(180,79,255,0.25), 0 4px 20px rgba(0,0,0,0.4); }
+
+.step-top {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+}
+.step-name {
+  font-size: 13px; font-weight: 500; line-height: 1.3;
+  transition: color 0.18s;
+}
+.step-card:hover .step-name { color: var(--neon2); }
+.step.done .step-name {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--neon3);
+}
+
+.step-tags { display: flex; gap: 5px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+.tag {
+  font-size: 8px; padding: 2px 7px; border-radius: 2px;
+  border: 1px solid; text-transform: uppercase; letter-spacing: 1px;
+  white-space: nowrap;
+}
+.tag-fire  { border-color: rgba(255,107,53,0.4); color: #ff9a72; background: rgba(255,107,53,0.07); }
+.tag-node  { border-color: rgba(104,160,99,0.4);  color: #8fdb8a; background: rgba(104,160,99,0.07); }
+.tag-mysql { border-color: rgba(68,121,161,0.4);  color: #7ab8e8; background: rgba(68,121,161,0.07); }
+.tag-fs    { border-color: rgba(255,160,0,0.4);   color: #ffcc55; background: rgba(255,160,0,0.07); }
+.tag-flutter { border-color:rgba(84,197,248,0.4); color: #7dd8f8; background: rgba(84,197,248,0.07); }
+.tag-html  { border-color: rgba(180,79,255,0.4);  color: var(--neon2); background: rgba(180,79,255,0.07); }
+.tag-infra { border-color: rgba(0,229,255,0.35);  color: #7aeeff; background: rgba(0,229,255,0.06); }
+
+.step-desc {
+  font-size: 10px; color: var(--text2); margin-top: 7px;
+  line-height: 1.7; display: none;
+}
+.step-desc.open { display: block; }
+.step.done .step-desc { color: var(--muted); }
+
+.step-sub {
+  font-size: 9px; color: var(--muted);
+  margin-top: 8px; display: none;
+  flex-direction: column; gap: 3px;
+}
+.step-sub.open { display: flex; }
+.sub-item {
+  display: flex; gap: 8px; align-items: flex-start; padding: 4px 0;
+  border-top: 1px solid var(--border);
+}
+.sub-bullet { color: var(--neon3); flex-shrink: 0; margin-top: 1px; }
+.sub-text { line-height: 1.5; }
+code {
+  font-family: 'DM Mono', monospace;
+  font-size: 8.5px; background: rgba(180,79,255,0.1);
+  color: var(--neon2); padding: 1px 5px; border-radius: 2px;
+}
+
+/* done stamp */
+.done-stamp {
+  position: absolute; bottom: 10px; right: 12px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 8px; letter-spacing: 2px; color: var(--neon3);
+  opacity: 0; transition: opacity 0.3s;
+  pointer-events: none;
+}
+.step.done .done-stamp { opacity: 0.5; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 32px; right: 32px; z-index: 500;
+  background: var(--surf2);
+  border: 1px solid rgba(180,79,255,0.3);
+  border-radius: 6px;
+  padding: 12px 20px;
+  font-size: 11px; color: var(--neon2);
+  box-shadow: 0 0 30px var(--glow), 0 8px 32px rgba(0,0,0,0.5);
+  transform: translateY(20px); opacity: 0;
+  transition: all 0.25s cubic-bezier(.4,0,.2,1);
+  pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── SUMMARY BAR ── */
+.summary {
+  position: sticky; bottom: 0; z-index: 50;
+  background: rgba(7,6,13,0.92);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border2);
+  padding: 14px 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px;
+}
+.sum-phases { display: flex; gap: 24px; }
+.sum-phase { text-align: center; }
+.sum-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px; font-weight: 700;
+  line-height: 1;
+}
+.sum-num.done-num { color: var(--neon2); text-shadow: 0 0 10px var(--glow); }
+.sum-num.total-num { color: var(--muted); }
+.sum-lbl { font-size: 8px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+
+.sum-divider { width: 1px; height: 32px; background: var(--border2); }
+
+.sum-msg {
+  font-size: 10px; color: var(--text2); flex: 1; text-align: right;
+  font-style: italic;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* ── SELECTION ── */
+::selection { background: rgba(180,79,255,0.3); color: white; }
+</style>
+</head>
+<body>
+
+<div class="bg-layer">
+  <div class="bg-grid"></div>
+  <div class="bg-glow1"></div>
+  <div class="bg-glow2"></div>
+</div>
+
+<header>
+  <div class="logo-wrap">
+    <div class="logo-icon">✂️</div>
+    <div>
+      <div class="logo-title">BACKLOG</div>
+      <div class="logo-sub">Sistema Barbearia · Roadmap de desenvolvimento</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="prog-wrap">
+      <span class="prog-label">progresso</span>
+      <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+      <span class="prog-pct" id="progPct">0%</span>
+    </div>
+    <button class="btn-reset" onclick="resetAll()">↺ resetar</button>
+  </div>
+</header>
+
+<div class="wrap" id="wrap"></div>
+
+<div class="summary">
+  <div class="sum-phases">
+    <div class="sum-phase">
+      <div class="sum-num done-num" id="sumDone">0</div>
+      <div class="sum-lbl">concluídos</div>
+    </div>
+    <div class="sum-divider"></div>
+    <div class="sum-phase">
+      <div class="sum-num total-num" id="sumTotal">0</div>
+      <div class="sum-lbl">total de passos</div>
+    </div>
+  </div>
+  <div class="sum-msg" id="sumMsg">Marque os passos conforme avançar no projeto.</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PHASES = [
+  {
+    id: 'fase-01',
+    num: 'FASE 01',
+    title: 'SETUP DO PROJETO',
+    steps: [
+      {
+        id: 's01', name: 'Criar projeto no Firebase Console',
+        tags: ['firebase'],
+        desc: 'Acesse console.firebase.google.com, crie um novo projeto chamado "barbearia-app". Ative o Google Analytics se quiser métricas de uso.',
+        subs: [
+          'Vá em Project Settings → adicione um Web App e um Android App',
+          'Copie os arquivos de configuração: <code>firebaseConfig</code> (web) e <code>google-services.json</code> (Flutter)',
+          'Anote o Project ID — será usado em todos os serviços Node.js',
+        ]
+      },
+      {
+        id: 's02', name: 'Ativar Firebase Authentication',
+        tags: ['firebase'],
+        desc: 'No Firebase Console, vá em Authentication → Sign-in method. Ative E-mail/senha. Opcionalmente, ative Google OAuth para login social.',
+        subs: [
+          'Crie manualmente a conta do barbeiro pelo Console: Authentication → Users → Add user',
+          'Anote o UID do barbeiro — será usado para definir o Custom Claim de admin',
+          'Em seguida, execute o script para setar <code>{ role: "admin" }</code> via Admin SDK',
+        ]
+      },
+      {
+        id: 's03', name: 'Configurar Firestore e criar coleções iniciais',
+        tags: ['firestore'],
+        desc: 'Ative o Firestore no modo Production. Crie as coleções base manualmente com ao menos 1 documento placeholder para cada.',
+        subs: [
+          'Coleção <code>users</code> — perfis dos clientes',
+          'Coleção <code>appointments</code> — todos os agendamentos',
+          'Coleção <code>services</code> — catálogo de serviços com nome, preço e duração',
+          'Coleção <code>slots</code> — horários de funcionamento e bloqueios',
+        ]
+      },
+      {
+        id: 's04', name: 'Definir Firestore Security Rules',
+        tags: ['firebase', 'firestore'],
+        desc: 'Escreva as regras de segurança do Firestore. Clientes só leem/escrevem o próprio perfil e agendamentos. Admin lê e escreve tudo.',
+        subs: [
+          '<code>users/{uid}</code>: leitura e escrita apenas pelo próprio usuário ou admin',
+          '<code>appointments</code>: cliente cria e lê os próprios; admin lê e edita todos',
+          '<code>services</code>: leitura pública; escrita somente admin',
+          'Verifique custom claim: <code>request.auth.token.role == "admin"</code>',
+        ]
+      },
+      {
+        id: 's05', name: 'Criar estrutura de pastas do projeto',
+        tags: ['node', 'infra'],
+        desc: 'Defina a organização dos repositórios. Recomendado: monorepo com uma pasta por serviço.',
+        subs: [
+          '<code>/services/user-service</code> — Node.js + Firestore',
+          '<code>/services/scheduling-service</code> — Node.js + Firestore',
+          '<code>/services/finance-service</code> — Node.js + MySQL',
+          '<code>/services/notification-service</code> — Node.js + FCM',
+          '<code>/services/report-service</code> — Node.js + MySQL',
+          '<code>/frontend/web-client</code> — HTML/CSS/JS',
+          '<code>/frontend/web-admin</code> — HTML/CSS/JS',
+          '<code>/mobile</code> — Flutter Android',
+          '<code>/functions</code> — Firebase Cloud Functions',
+          '<code>/nginx</code> — config do API Gateway',
+        ]
+      },
+      {
+        id: 's06', name: 'Setup do MySQL e schema financeiro',
+        tags: ['mysql'],
+        desc: 'Instale e configure o MySQL localmente (ou use PlanetScale para deploy sem custo). Crie o banco e as tabelas do módulo financeiro.',
+        subs: [
+          'Banco: <code>barbearia_finance</code>',
+          'Tabela <code>revenues</code>: id, appointment_id, service_name, amount, created_at',
+          'Tabela <code>expenses</code>: id, category, description, amount, date, created_at',
+          'Crie índices em <code>created_at</code> para queries de relatório por período',
+          'Guarde as credenciais em variáveis de ambiente <code>.env</code>',
+        ]
+      },
+    ]
+  },
+  {
+    id: 'fase-02',
+    num: 'FASE 02',
+    title: 'AUTH SERVICE (FIREBASE)',
+    steps: [
+      {
+        id: 's07', name: 'Criar script para setar Custom Claims (admin)',
+        tags: ['firebase', 'node'],
+        desc: 'Crie um script Node.js standalone para definir o role=admin no token do barbeiro via Firebase Admin SDK.',
+        subs: [
+          'Instale: <code>npm install firebase-admin</code>',
+          'Use o UID do barbeiro criado no Passo 02',
+          '<code>admin.auth().setCustomUserClaims(uid, { role: "admin" })</code>',
+          'Execute uma única vez — o token atualiza no próximo login',
+        ]
+      },
+      {
+        id: 's08', name: 'Criar middleware de verificação JWT nos serviços',
+        tags: ['node', 'firebase'],
+        desc: 'Todo serviço Node.js deve ter um middleware que valida o JWT do Firebase antes de qualquer rota protegida.',
+        subs: [
+          'Instale em cada serviço: <code>npm install firebase-admin express</code>',
+          'Middleware: extrai <code>Authorization: Bearer TOKEN</code> do header',
+          'Verifica com <code>admin.auth().verifyIdToken(token)</code>',
+          'Injeta <code>req.user = decodedToken</code> (contém uid e role)',
+          'Rotas admin verificam <code>req.user.role === "admin"</code>',
+        ]
+      },
+    ]
+  },
+  {
+    id: 'fase-03',
+    num: 'FASE 03',
+    title: 'API GATEWAY (NGINX)',
+    steps: [
+      {
+        id: 's09', name: 'Configurar Nginx como proxy reverso',
+        tags: ['infra', 'node'],
+        desc: 'Configure o Nginx para rotear cada path para o serviço Node.js correto, adicionando headers e rate limiting.',
+        subs: [
+          '<code>/api/users/*</code> → <code>localhost:3001</code>',
+          '<code>/api/schedule/*</code> → <code>localhost:3002</code>',
+          '<code>/api/finance/*</code> → <code>localhost:3003</code>',
+          '<code>/api/notify/*</code> → <code>localhost:3004</code>',
+          '<code>/api/reports/*</code> → <code>localhost:3005</code>',
+          'Configure <code>limit_req_zone</code> para rate limiting por IP',
+          'Adicione headers CORS: <code>Access-Control-Allow-Origin</code>',
+        ]
+      },
+    ]
+  },
+  {
+    id: 'fase-04',
+    num: 'FASE 04',
+    title: 'USER SERVICE',
+    steps: [
+      {
+        id: 's10', name: 'Criar CRUD de perfis de clientes',
+        tags: ['node', 'firestore'],
+        desc: 'Serviço Node.js + Express que gerencia perfis de clientes no Firestore. Ao criar conta, o Firebase Auth aciona uma Cloud Function que cria o doc em users.',
+        subs: [
+          '<code>GET /users/:id</code> — retorna perfil do cliente',
+          '<code>PUT /users/:id</code> — atualiza nome, telefone, foto',
+          '<code>GET /users/:id/history</code> — histórico de atendimentos',
+          '<code>GET /users</code> — lista todos os clientes (admin only)',
+        ]
+      },
+      {
+        id: 's11', name: 'Cloud Function: criar perfil ao registrar',
+        tags: ['firebase', 'node'],
+        desc: 'Trigger Firebase Authentication: quando um novo usuário se registra, cria automaticamente o documento em Firestore.',
+        subs: [
+          'Trigger: <code>functions.auth.user().onCreate()</code>',
+          'Cria doc em <code>users/{uid}</code> com: name, email, phone, createdAt, role: "client"',
+        ]
+      },
+    ]
+  },
+  {
+    id: 'fase-05',
+    num: 'FASE 05',
+    title: 'SCHEDULING SERVICE',
+    steps: [
+      {
+        id: 's12', name: 'CRUD de serviços oferecidos',
+        tags: ['node', 'firestore'],
+        desc: 'Endpoints para o admin gerenciar o catálogo: corte, barba, combo, etc. Clientes apenas leem.',
+        subs: [
+          '<code>GET /schedule/services</code> — lista serviços (público)',
+          '<code>POST /schedule/services</code> — criar serviço (admin)',
+          '<code>PUT /schedule/services/:id</code> — editar (admin)',
+          '<code>DELETE /schedule/services/:id</code> — remover (admin)',
+          'Campos: <code>name, duration (min), price, active</code>',
+        ]
+      },
+      {
+        id: 's13', name: 'Lógica de slots disponíveis',
+        tags: ['node', 'firestore'],
+        desc: 'Dado uma data, retorna os horários livres baseados nos horários de funcionamento menos os já agendados.',
+        subs: [
+          '<code>GET /schedule/slots?date=2024-01-15</code>',
+          'Horários de funcionamento ficam em Firestore (<code>config/workingHours</code>)',
+          'Consulta agendamentos do dia e exclui slots ocupados',
+          'Retorna array de horários disponíveis com duração do serviço escolhido',
+          'Admin pode bloquear slots manualmente (férias, feriados)',
+        ]
+      },
+      {
+        id: 's14', name: 'CRUD de agendamentos',
+        tags: ['node', 'firestore'],
+        desc: 'Endpoints para criar, consultar, atualizar status e cancelar agendamentos.',
+        subs: [
+          '<code>POST /schedule/appointments</code> — criar (cliente autenticado)',
+          '<code>GET /schedule/appointments</code> — admin vê todos; cliente vê os próprios',
+          '<code>PATCH /schedule/appointments/:id/status</code> — admin atualiza: confirmed | completed | cancelled',
+          '<code>DELETE /schedule/appointments/:id</code> — cancelar (cliente cancela o próprio)',
+          'Ao criar: verifica se slot ainda está disponível (race condition)',
+        ]
+      },
+      {
+        id: 's15', name: 'Cloud Function: trigger ao completar atendimento',
+        tags: ['firebase', 'node'],
+        desc: 'Quando o admin muda status para "completed", a Cloud Function dispara automaticamente para registrar a receita.',
+        subs: [
+          'Trigger: <code>onDocumentUpdated("appointments/{id}")</code>',
+          'Verifica se <code>before.status != "completed"</code> e <code>after.status == "completed"</code>',
+          'Chama Finance Service via HTTP: <code>POST /finance/revenues</code>',
+          'Envia push de agradecimento ao cliente via Notification Service',
+        ]
+      },
+      {
+        id: 's16', name: 'Cloud Functions: lembretes automáticos',
+        tags: ['firebase', 'node'],
+        desc: 'Ao criar um agendamento, agenda dois lembretes: 1 dia antes e 1 hora antes.',
+        subs: [
+          'Trigger: <code>onDocumentCreated("appointments/{id}")</code>',
+          'Salva tasks em <code>scheduledNotifications</code> com timestamp de envio',
+          'Firebase Scheduled Function roda a cada 15min e envia as pendentes',
+          'Notificação: push FCM + e-mail via Nodemailer',
+        ]
+      },
+    ]
+  },
+  {
+    id: 'fase-06',
+    num: 'FASE 06',
+    title: 'FINANCE SERVICE',
+    steps: [
+      {
+        id: 's17', name: 'Endpoint de receitas',
+        tags: ['node', 'mysql'],
+        desc: 'Registra receitas automaticamente via Cloud Function e permite consulta por período.',
+        subs: [
+          '<code>POST /finance/revenues</code> — chamado pela Cloud Function (interno)',
+          '<code>GET /finance/revenues?from=&to=</code> — lista receitas por período (admin)',
+          'Campos: appointment_id, service_name, client_name, amount, date',
+        ]
+      },
+      {
+        id: 's18', name: 'CRUD de despesas',
+        tags: ['node', 'mysql'],
+        desc: 'Admin registra despesas manualmente: produtos (pomada, lâmina), aluguel, contas.',
+        subs: [
+          '<code>POST /finance/expenses</code> — nova despesa',
+          '<code>GET /finance/expenses?from=&to=</code> — lista com filtro',
+          '<code>DELETE /finance/expenses/:id</code> — remover',
+          'Categorias: <code>products | rent | utilities | other</code>',
+        ]
+      },
+      {
+        id: 's19', name: 'Endpoint de resumo financeiro',
+        tags: ['node', 'mysql'],
+        desc: 'Retorna total de receitas, despesas e lucro líquido para o período solicitado.',
+        subs: [
+          '<code>GET /finance/summary?period=day|week|month|custom&from=&to=</code>',
+          'Retorna: <code>{ totalRevenue, totalExpenses, netProfit, period }</code>',
+          'Query SQL com <code>SUM</code> e <code>WHERE date BETWEEN ? AND ?</code>',
+        ]
+      },
+    ]
+  },
+  {
+    id: 'fase-07',
+    num: 'FASE 07',
+    title: 'REPORT SERVICE',
+    steps: [
+      {
+        id: 's20', name: 'Relatório de serviços mais realizados',
+        tags: ['node', 'mysql'],
+        desc: 'Query que agrupa receitas por service_name e conta atendimentos, retornando ranking.',
+        subs: [
+          '<code>GET /reports/services/ranking?from=&to=</code>',
+          'SQL: <code>SELECT service_name, COUNT(*) as total, SUM(amount) as revenue FROM revenues GROUP BY service_name ORDER BY total DESC</code>',
+        ]
+      },
+      {
+        id: 's21', name: 'Exportação de relatório (PDF e CSV)',
+        tags: ['node', 'mysql'],
+        desc: 'Gera arquivo para download com resumo do período escolhido pelo admin.',
+        subs: [
+          '<code>GET /reports/export?format=pdf&from=&to=</code>',
+          'PDF: use <code>pdfkit</code> — instale com <code>npm install pdfkit</code>',
+          'CSV: use <code>json2csv</code> — instale com <code>npm install json2csv</code>',
+          'Retorna o arquivo como stream com headers corretos de Content-Type',
+        ]
+      },
+    ]
+  },
+  {
+    id: 'fase-08',
+    num: 'FASE 08',
+    title: 'FRONTEND WEB (HTML/CSS/JS)',
+    steps: [
+      {
+        id: 's22', name: 'Web App Cliente — tela de catálogo e agendamento',
+        tags: ['html', 'firebase'],
+        desc: 'Interface pública para o cliente ver os serviços disponíveis, escolher data/horário e agendar.',
+        subs: [
+          'Tela 1: lista de serviços com nome, preço e duração',
+          'Tela 2: calendário para escolha de data',
+          'Tela 3: slots disponíveis do dia escolhido',
+          'Tela 4: confirmação com nome e telefone',
+          'Login/registro via Firebase Auth SDK (email + senha)',
+          'Integra com Scheduling Service via Fetch API',
+        ]
+      },
+      {
+        id: 's23', name: 'Web App Cliente — tela Meus Agendamentos',
+        tags: ['html', 'firestore'],
+        desc: 'Área logada do cliente para ver agendamentos futuros e histórico.',
+        subs: [
+          'Lista agendamentos com status: pending | confirmed | completed | cancelled',
+          'Botão de cancelar (apenas agendamentos futuros com mais de 2h)',
+          'Leitura em tempo real do Firestore via <code>onSnapshot()</code>',
+        ]
+      },
+      {
+        id: 's24', name: 'Web App Admin — painel da agenda',
+        tags: ['html', 'firebase', 'firestore'],
+        desc: 'Visão do dia para o barbeiro: lista de agendamentos com horário, cliente, serviço e status.',
+        subs: [
+          'Atualização em tempo real via Firestore <code>onSnapshot()</code>',
+          'Botões: Confirmar, Concluir, Cancelar por agendamento',
+          'Seletor de data para ver outros dias',
+          'Indicador visual de slots ocupados vs livres',
+        ]
+      },
+      {
+        id: 's25', name: 'Web App Admin — gestão de serviços e horários',
+        tags: ['html', 'node'],
+        desc: 'CRUD visual dos serviços oferecidos e configuração dos horários de funcionamento.',
+        subs: [
+          'Tabela editável com serviços: nome, duração, preço, ativo/inativo',
+          'Configuração de horário de início e fim por dia da semana',
+          'Opção de bloquear dias específicos (feriados, férias)',
+        ]
+      },
+      {
+        id: 's26', name: 'Web App Admin — dashboard financeiro',
+        tags: ['html', 'mysql'],
+        desc: 'Painel com gráficos de receita, despesas e lucro. Ranking de serviços. Botão de exportação.',
+        subs: [
+          'Cards: receita do dia, semana e mês',
+          'Gráfico de barras com <code>Chart.js</code>: receita por dia nos últimos 30 dias',
+          'Tabela ranking dos serviços mais realizados',
+          'Formulário para adicionar despesas manualmente',
+          'Botões de exportar PDF e CSV',
+        ]
+      },
+    ]
+  },
+  {
+    id: 'fase-09',
+    num: 'FASE 09',
+    title: 'APP ANDROID (FLUTTER)',
+    steps: [
+      {
+        id: 's27', name: 'Setup FlutterFire',
+        tags: ['flutter', 'firebase'],
+        desc: 'Configure o Flutter para se conectar ao Firebase usando o CLI do FlutterFire.',
+        subs: [
+          'Instale: <code>flutter pub add firebase_core firebase_auth cloud_firestore firebase_messaging</code>',
+          'Execute: <code>flutterfire configure</code> — gera o <code>firebase_options.dart</code> automaticamente',
+          'Coloque o <code>google-services.json</code> em <code>android/app/</code>',
+          'Inicialize no <code>main.dart</code>: <code>await Firebase.initializeApp()</code>',
+        ]
+      },
+      {
+        id: 's28', name: 'Telas de login e registro',
+        tags: ['flutter', 'firebase'],
+        desc: 'Fluxo de autenticação com email/senha usando Firebase Auth.',
+        subs: [
+          'Tela Login: campos email + senha + botão entrar',
+          'Tela Registro: nome, email, telefone, senha',
+          'Após login: verifica custom claim role para decidir tela inicial',
+          'Persistência automática de sessão pelo Firebase SDK',
+        ]
+      },
+      {
+        id: 's29', name: 'Telas de agendamento',
+        tags: ['flutter', 'node'],
+        desc: 'Fluxo de agendamento no app: escolher serviço → data → horário → confirmar.',
+        subs: [
+          'Consome <code>GET /api/schedule/services</code> via <code>http</code> package',
+          'Usa <code>TableCalendar</code> ou widget de data nativo',
+          'Lista de slots disponíveis do dia escolhido',
+          'Confirmação com resumo: serviço, data, horário, preço',
+        ]
+      },
+      {
+        id: 's30', name: 'Notificações push (FCM)',
+        tags: ['flutter', 'firebase'],
+        desc: 'Integra Firebase Cloud Messaging para receber lembretes e confirmações.',
+        subs: [
+          'Solicite permissão de notificação no primeiro launch',
+          'Salve o FCM token do dispositivo no doc <code>users/{uid}</code> no Firestore',
+          'Trate mensagens em foreground, background e terminated',
+          'Redirecione para a tela de agendamentos ao abrir a notificação',
+        ]
+      },
+    ]
+  },
+  {
+    id: 'fase-10',
+    num: 'FASE 10',
+    title: 'DEPLOY & PRODUÇÃO',
+    steps: [
+      {
+        id: 's31', name: 'Containerizar serviços Node.js com Docker',
+        tags: ['infra'],
+        desc: 'Crie um Dockerfile para cada serviço e um docker-compose.yml para orquestrar localmente.',
+        subs: [
+          'Dockerfile base: <code>node:18-alpine</code>',
+          '<code>docker-compose.yml</code> com: user-service, scheduling-service, finance-service, notification-service, report-service, mysql, nginx',
+          'Use variáveis de ambiente via <code>.env</code> — nunca commite credenciais',
+        ]
+      },
+      {
+        id: 's32', name: 'Deploy dos serviços Node.js',
+        tags: ['infra', 'node'],
+        desc: 'Faça deploy dos microsserviços em uma VPS (Railway, Render ou DigitalOcean).',
+        subs: [
+          'Opção econômica: Railway.app — free tier generoso, deploy via GitHub',
+          'Configure variáveis de ambiente no painel da plataforma',
+          'MySQL: use PlanetScale (free) ou Railway MySQL addon',
+          'Após deploy, anote as URLs de cada serviço',
+        ]
+      },
+      {
+        id: 's33', name: 'Deploy do frontend web',
+        tags: ['html', 'infra'],
+        desc: 'Faça deploy dos frontends estáticos (HTML/CSS/JS) no Netlify ou Vercel.',
+        subs: [
+          'Web Client: deploy na Netlify — arraste a pasta ou conecte ao GitHub',
+          'Web Admin: deploy separado, proteja a URL com autenticação básica se quiser',
+          'Atualize a URL base da API em um arquivo <code>config.js</code>',
+          'Configure domínio customizado (ex: agenda.suabarbearia.com)',
+        ]
+      },
+      {
+        id: 's34', name: 'Deploy das Cloud Functions',
+        tags: ['firebase', 'node'],
+        desc: 'Faça deploy das funções para o Firebase.',
+        subs: [
+          'Execute: <code>firebase deploy --only functions</code>',
+          'Verifique os logs no Firebase Console → Functions',
+          'Teste os triggers criando um agendamento de teste',
+        ]
+      },
+      {
+        id: 's35', name: 'Build e publicação do APK Android',
+        tags: ['flutter'],
+        desc: 'Gere o APK de release do app Flutter para distribuição.',
+        subs: [
+          'Configure o <code>key.jks</code> para assinar o app',
+          'Execute: <code>flutter build apk --release</code>',
+          'APK gerado em <code>build/app/outputs/flutter-apk/app-release.apk</code>',
+          'Distribua via Google Play ou compartilhe o APK diretamente por enquanto',
+        ]
+      },
+      {
+        id: 's36', name: 'Testes finais e monitoramento',
+        tags: ['infra'],
+        desc: 'Valide o sistema completo em produção com dados reais antes de lançar.',
+        subs: [
+          'Teste o fluxo completo: registro → agendamento → confirmação → conclusão → relatório financeiro',
+          'Verifique se os lembretes chegam no horário correto',
+          'Ative Firebase Crashlytics no Flutter para monitorar crashes',
+          'Configure alertas de erro no Firebase Functions',
+          '🎉 Sistema no ar — boa sorte com a barbearia!',
+        ]
+      },
+    ]
+  },
+];
+
+// flatten for progress
+let allSteps = [];
+PHASES.forEach(p => p.steps.forEach(s => allSteps.push(s.id)));
+
+// LOCALSTORAGE
+const LS_KEY = 'barbearia_backlog_v1';
+function load() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }
+  catch { return {}; }
+}
+function save(state) {
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+}
+
+let state = load();
+
+// RENDER
+function render() {
+  const wrap = document.getElementById('wrap');
+  wrap.innerHTML = '';
+
+  PHASES.forEach((phase, pi) => {
+    const doneInPhase = phase.steps.filter(s => state[s.id]).length;
+    const div = document.createElement('div');
+    div.className = 'phase';
+    div.style.animationDelay = (0.05 + pi * 0.07) + 's';
+
+    div.innerHTML = `
+      <div class="phase-header">
+        <span class="phase-num">${phase.num}</span>
+        <span class="phase-title">${phase.title}</span>
+        <span class="phase-mini"><span>${doneInPhase}</span>/${phase.steps.length}</span>
+      </div>
+      ${phase.steps.map((step, si) => `
+        <div class="step ${state[step.id] ? 'done' : ''}" id="step-${step.id}">
+          <div class="step-line"></div>
+          <div class="step-left">
+            <div class="cb" onclick="toggle('${step.id}', event)">
+              <svg width="12" height="9" viewBox="0 0 12 9" fill="none">
+                <path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="step-card" onclick="expand('${step.id}', event)">
+            <div class="step-top">
+              <div class="step-name">${step.name}</div>
+              <div class="step-tags">${step.tags.map(t => `<span class="tag tag-${t}">${t}</span>`).join('')}</div>
+            </div>
+            <div class="step-desc ${state['expand_'+step.id] ? 'open' : ''}">${step.desc}</div>
+            <div class="step-sub ${state['expand_'+step.id] ? 'open' : ''}">
+              ${step.subs.map(sub => `
+                <div class="sub-item">
+                  <span class="sub-bullet">›</span>
+                  <span class="sub-text">${sub}</span>
+                </div>`).join('')}
+            </div>
+            <div class="done-stamp">✓ DONE</div>
+          </div>
+        </div>
+      `).join('')}
+    `;
+    wrap.appendChild(div);
+  });
+
+  updateProgress();
+}
+
+function toggle(id, e) {
+  e.stopPropagation();
+  state[id] = !state[id];
+  save(state);
+
+  const el = document.getElementById('step-'+id);
+  el.classList.toggle('done', state[id]);
+
+  // phase counter update
+  const phase = PHASES.find(p => p.steps.find(s => s.id === id));
+  if (phase) {
+    const doneInPhase = phase.steps.filter(s => state[s.id]).length;
+    const header = el.closest('.phase').querySelector('.phase-mini span');
+    if (header) header.textContent = doneInPhase;
+  }
+
+  updateProgress();
+  showToast(state[id] ? '✓ Passo concluído!' : '↩ Passo desmarcado');
+}
+
+function expand(id, e) {
+  const key = 'expand_' + id;
+  state[key] = !state[key];
+  save(state);
+
+  const el = document.getElementById('step-'+id);
+  el.querySelector('.step-desc').classList.toggle('open', state[key]);
+  el.querySelector('.step-sub').classList.toggle('open', state[key]);
+}
+
+function updateProgress() {
+  const done = allSteps.filter(id => state[id]).length;
+  const total = allSteps.length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progPct').textContent = pct + '%';
+  document.getElementById('sumDone').textContent = done;
+  document.getElementById('sumTotal').textContent = total;
+
+  const msgs = [
+    [0,   'Marque os passos conforme avançar no projeto.'],
+    [10,  'Bom começo! Setup em andamento. 🔧'],
+    [25,  'Ótimo progresso! A base está sendo construída. 💪'],
+    [50,  'Metade do caminho! Serviços principais tomando forma. 🔥'],
+    [75,  'Quase lá! Finalizando frontends e mobile. 🚀'],
+    [90,  'Reta final! Deploy em andamento. ⚡'],
+    [100, '🎉 Sistema completo! Boa sorte com a barbearia!'],
+  ];
+  const msg = msgs.reverse().find(([min]) => pct >= min);
+  document.getElementById('sumMsg').textContent = msg[1];
+}
+
+function resetAll() {
+  if (!confirm('Resetar todo o progresso? Esta ação não pode ser desfeita.')) return;
+  localStorage.removeItem(LS_KEY);
+  state = {};
+  render();
+  showToast('Progresso resetado.');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+render();
+</script>
+</body>
+</html>
